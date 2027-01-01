@@ -11,6 +11,7 @@ import {
 import RouteTimeline from './components/RouteTimeline';
 import NetworkMap from './components/NetworkMap';
 import ReachableStops from './components/ReachableStops';
+import TownSelect from './components/TownSelect';
 
 const DEFAULT_HOME_ID = 23; // Warakapola
 const DEFAULT_DEST_ID = 1;  // Colombo
@@ -87,9 +88,12 @@ export default function App() {
               </svg>
             </div>
             <div>
-              <h1>Bus Route Planner</h1>
+              <div className="brand-title-row">
+                <h1>LankaBus Route Planner</h1>
+                <span className="brand-badge">SLTB 2026</span>
+              </div>
               <p className="header-sub">
-                Dijkstra + Min-Heap Shortest Path &middot; {stops.length} Stops &middot; {roads.length} Routes
+                All 25 Districts &middot; {stops.length} Towns &middot; {roads.length} Highway Links &middot; Real Road Routing
               </p>
             </div>
           </div>
@@ -159,45 +163,39 @@ export default function App() {
             </div>
 
             <div className="route-inputs">
-              <div className="input-group">
-                <label htmlFor="origin-select">Origin Stop</label>
-                <select
-                  id="origin-select"
-                  value={originId}
-                  onChange={(e) => setOriginId(Number(e.target.value))}
+              <TownSelect
+                id="origin-select"
+                label="Origin Town"
+                value={originId}
+                stops={sortedStops}
+                onChange={setOriginId}
+                accent="origin"
+              />
+
+              <div className="swap-row">
+                <button
+                  type="button"
+                  className="swap-btn"
+                  onClick={handleSwap}
+                  title="Swap origin and destination"
+                  aria-label="Swap origin and destination"
                 >
-                  {sortedStops.map((s) => (
-                    <option key={s.stop_id} value={s.stop_id}>
-                      {s.stop_name} ({s.district})
-                    </option>
-                  ))}
-                </select>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="m7 16-4-4 4-4" />
+                    <path d="M3 12h18" />
+                    <path d="m17 8 4 4-4 4" />
+                  </svg>
+                </button>
               </div>
 
-              <button
-                type="button"
-                className="swap-btn"
-                onClick={handleSwap}
-                title="Swap origin and destination"
-                aria-label="Swap origin and destination"
-              >
-                &#8645;
-              </button>
-
-              <div className="input-group">
-                <label htmlFor="dest-select">Destination Stop</label>
-                <select
-                  id="dest-select"
-                  value={destinationId}
-                  onChange={(e) => setDestinationId(Number(e.target.value))}
-                >
-                  {sortedStops.map((s) => (
-                    <option key={s.stop_id} value={s.stop_id}>
-                      {s.stop_name} ({s.district})
-                    </option>
-                  ))}
-                </select>
-              </div>
+              <TownSelect
+                id="dest-select"
+                label="Destination Town"
+                value={destinationId}
+                stops={sortedStops}
+                onChange={setDestinationId}
+                accent="dest"
+              />
 
               <div className="input-group">
                 <label>Bus Service (NTC / SLTB Tariff)</label>

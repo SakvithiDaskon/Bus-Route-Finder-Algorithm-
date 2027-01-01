@@ -44,9 +44,21 @@ export default function RouteTimeline({
     (sum, leg) => sum + calculateServiceFare(leg.fareRs, serviceType),
     0
   );
+  const transfers = Math.max(0, routeResult.legs.length - 1);
 
   return (
     <div className="card timeline-card">
+      <div className="journey-banner">
+        <div className="journey-endpoints">
+          <span className="journey-town">{originStop.stop_name}</span>
+          <span className="journey-arrow" aria-hidden="true">&rarr;</span>
+          <span className="journey-town">{destinationStop.stop_name}</span>
+        </div>
+        <span className="transfer-pill">
+          {transfers === 0 ? 'Direct' : `${transfers} transfer${transfers > 1 ? 's' : ''}`}
+        </span>
+      </div>
+
       <div className="kpi-grid">
         <div className={`kpi-box ${mode === 'time' ? 'highlight' : ''}`}>
           <span className="kpi-label">Total Time</span>

@@ -18,10 +18,7 @@ import {
 // Vite worker setup
 setWorkerUrl(workerUrl);
 
-const MAP_STYLES = {
-  light: 'https://tiles.openfreemap.org/styles/liberty',
-  dark: 'https://tiles.openfreemap.org/styles/dark',
-};
+const MAP_STYLE = 'https://tiles.openfreemap.org/styles/liberty';
 
 const SRI_LANKA_CENTER = [80.18, 6.88]; // [lng, lat]
 const DEFAULT_ZOOM = 8.5;
@@ -33,15 +30,12 @@ export default function NetworkMap({
   destinationId,
   routeResult,
   mode,
-  theme,
   onSelectOrigin,
   onSelectDestination,
 }) {
   const mapContainerRef = useRef(null);
   const mapRef = useRef(null);
   const pillMarkersRef = useRef([]);
-  const initialThemeRef = useRef(theme);
-  const currentStyleRef = useRef(MAP_STYLES[theme] || MAP_STYLES.light);
 
   const [hoveredStop, setHoveredStop] = useState(null);
   const [showLabels, setShowLabels] = useState(false);
@@ -179,7 +173,6 @@ export default function NetworkMap({
   }, [roads]);
 
   const buildGeoJsonData = useCallback(() => {
-    const isDark = theme === 'dark';
     const hasActiveRoute = Boolean(routeResult?.found);
     const geomMap = roadGeometries;
 
@@ -270,7 +263,7 @@ export default function NetworkMap({
           color,
           radius,
           opacity: dimmed ? 0.45 : 0.95,
-          strokeColor: isDark ? '#0f172a' : '#ffffff',
+          strokeColor: '#ffffff',
           strokeWidth: isOrigin || isDest || isInPath ? 2.5 : 1.5,
           label: showStopLabel ? stop.stop_name : '',
           isActive: isOrigin || isDest || isInPath ? 1 : 0,
@@ -284,7 +277,6 @@ export default function NetworkMap({
       stops: { type: 'FeatureCollection', features: stopFeatures },
       pulses: { type: 'FeatureCollection', features: pulseFeatures },
       hasActiveRoute,
-      isDark,
     };
   }, [
     stops,
@@ -295,7 +287,6 @@ export default function NetworkMap({
     activeEdgeSet,
     activeStopSet,
     showLabels,
-    theme,
     roadGeometries,
   ]);
 
@@ -303,12 +294,9 @@ export default function NetworkMap({
   useEffect(() => {
     if (!mapContainerRef.current || mapRef.current) return;
 
-    const initialStyle = MAP_STYLES[initialThemeRef.current] || MAP_STYLES.light;
-    currentStyleRef.current = initialStyle;
-
     const map = new MapLibreMap({
       container: mapContainerRef.current,
-      style: initialStyle,
+      style: MAP_STYLE,
       center: SRI_LANKA_CENTER,
       zoom: DEFAULT_ZOOM,
       minZoom: 6.5,
@@ -367,23 +355,12 @@ export default function NetworkMap({
     };
   }, []);
 
-  // Switch OpenFreeMap style when theme changes
-  useEffect(() => {
-    const map = mapRef.current;
-    if (!map) return;
-    const targetStyle = MAP_STYLES[theme] || MAP_STYLES.light;
-    if (currentStyleRef.current !== targetStyle) {
-      currentStyleRef.current = targetStyle;
-      map.setStyle(targetStyle);
-    }
-  }, [theme]);
-
   // Sync GeoJSON sources, layers, and route pills
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !map.isStyleLoaded()) return;
 
-    const { inactiveRoads, activeRoads, stops: stopsGeo, pulses, hasActiveRoute, isDark } =
+    const { inactiveRoads, activeRoads, stops: stopsGeo, pulses, hasActiveRoute } =
       buildGeoJsonData();
 
     const upsertSource = (id, data) => {
@@ -407,17 +384,12 @@ export default function NetworkMap({
         source: 'roads-inactive',
         layout: { 'line-cap': 'round', 'line-join': 'round' },
         paint: {
-          'line-color': isDark ? '#475569' : '#94a3b8',
+          'line-color': '#94a3b8',
           'line-width': hasActiveRoute ? 1.3 : 1.8,
           'line-opacity': hasActiveRoute ? 0.3 : 0.55,
         },
       });
     } else {
-      map.setPaintProperty(
-        'roads-inactive-layer',
-        'line-color',
-        isDark ? '#475569' : '#94a3b8'
-      );
       map.setPaintProperty(
         'roads-inactive-layer',
         'line-width',
@@ -437,22 +409,11 @@ export default function NetworkMap({
         source: 'roads-active',
         layout: { 'line-cap': 'round', 'line-join': 'round' },
         paint: {
-          'line-color': isDark ? '#818cf8' : '#6366f1',
+          'line-color': '#6366f1',
           'line-width': 9,
-          'line-opacity': isDark ? 0.35 : 0.28,
+          'line-opacity': 0.28,
         },
       });
-    } else {
-      map.setPaintProperty(
-        'roads-active-glow',
-        'line-color',
-        isDark ? '#818cf8' : '#6366f1'
-      );
-      map.setPaintProperty(
-        'roads-active-glow',
-        'line-opacity',
-        isDark ? 0.35 : 0.28
-      );
     }
 
     if (!map.getLayer('roads-active-layer')) {
@@ -462,17 +423,11 @@ export default function NetworkMap({
         source: 'roads-active',
         layout: { 'line-cap': 'round', 'line-join': 'round' },
         paint: {
-          'line-color': isDark ? '#818cf8' : '#4f46e5',
+          'line-color': '#4f46e5',
           'line-width': 4,
           'line-opacity': 0.95,
         },
       });
-    } else {
-      map.setPaintProperty(
-        'roads-active-layer',
-        'line-color',
-        isDark ? '#818cf8' : '#4f46e5'
-      );
     }
 
     if (!map.getLayer('stops-pulse-layer')) {
@@ -519,22 +474,11 @@ export default function NetworkMap({
           'text-allow-overlap': false,
         },
         paint: {
-          'text-color': isDark ? '#f1f5f9' : '#0f172a',
-          'text-halo-color': isDark ? '#0f172a' : '#ffffff',
+          'text-color': '#0f172a',
+          'text-halo-color': '#ffffff',
           'text-halo-width': 1.6,
         },
       });
-    } else {
-      map.setPaintProperty(
-        'stops-label-layer',
-        'text-color',
-        isDark ? '#f1f5f9' : '#0f172a'
-      );
-      map.setPaintProperty(
-        'stops-label-layer',
-        'text-halo-color',
-        isDark ? '#0f172a' : '#ffffff'
-      );
     }
 
     // Place route number pills at the actual road midpoint

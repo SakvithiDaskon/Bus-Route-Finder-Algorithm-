@@ -68,39 +68,45 @@ export default function ReachableStops({
       </div>
 
       <div className="reachable-list">
-        {filtered.map(({ stop, timeMin, fareRs, distanceKm, routeNo, hops }) => {
-          const isSelected = stop.stop_id === destinationId;
-          const displayFare = calculateServiceFare(fareRs, serviceType);
-          return (
-            <button
-              key={stop.stop_id}
-              type="button"
-              className={`reachable-row ${isSelected ? 'selected' : ''}`}
-              onClick={() => onSelectDestination(stop.stop_id)}
-            >
-              <div className="reachable-left">
-                <span className="stop-id-badge" title={`Bus Route #${routeNo}`}>
-                  #{routeNo}
-                </span>
-                <div>
-                  <div className="reachable-name">{stop.stop_name}</div>
-                  <div className="reachable-district">
-                    {stop.district} &middot; {distanceKm.toFixed(1)} km &middot; {hops}{' '}
-                    {hops === 1 ? 'stop' : 'stops'}
+        {filtered.length === 0 ? (
+          <div className="reachable-empty">
+            No towns match &ldquo;{query}&rdquo;
+          </div>
+        ) : (
+          filtered.map(({ stop, timeMin, fareRs, distanceKm, routeNo, hops }) => {
+            const isSelected = stop.stop_id === destinationId;
+            const displayFare = calculateServiceFare(fareRs, serviceType);
+            return (
+              <button
+                key={stop.stop_id}
+                type="button"
+                className={`reachable-row ${isSelected ? 'selected' : ''}`}
+                onClick={() => onSelectDestination(stop.stop_id)}
+              >
+                <div className="reachable-left">
+                  <span className="stop-id-badge" title={`Bus Route #${routeNo}`}>
+                    #{routeNo}
+                  </span>
+                  <div>
+                    <div className="reachable-name">{stop.stop_name}</div>
+                    <div className="reachable-district">
+                      {stop.district} &middot; {distanceKm.toFixed(1)} km &middot; {hops}{' '}
+                      {hops === 1 ? 'hop' : 'hops'}
+                    </div>
                   </div>
                 </div>
-              </div>
-              <div className="reachable-right">
-                <span className={`metric ${mode === 'time' ? 'primary' : ''}`}>
-                  {timeMin} min
-                </span>
-                <span className={`metric ${mode === 'fare' ? 'primary' : ''}`}>
-                  Rs. {displayFare}
-                </span>
-              </div>
-            </button>
-          );
-        })}
+                <div className="reachable-right">
+                  <span className={`metric ${mode === 'time' ? 'primary' : ''}`}>
+                    {timeMin} min
+                  </span>
+                  <span className={`metric ${mode === 'fare' ? 'primary' : ''}`}>
+                    Rs. {displayFare}
+                  </span>
+                </div>
+              </button>
+            );
+          })
+        )}
       </div>
     </div>
   );
